@@ -516,12 +516,14 @@ public class BRenderersSetBlendedProperty<T> : BRenderersSetProperty<T> where T 
 
     void ApplyFullStack(MaterialPropertyBlock block, RendMatProp rendMat)
     {
-        BlockSet(block, blender[rendMat].GetBlend(), rendMat.property);
+        if (blender != null)
+            BlockSet(block, blender[rendMat].GetBlend(), rendMat.property);
     }
 
     void ApplyFullStack(RendMatProp rendMat)
     {
-        MaterialSet(rendMat.material, blender[rendMat].GetBlend(), rendMat.property);
+        if (blender != null)
+            MaterialSet(rendMat.material, blender[rendMat].GetBlend(), rendMat.property);
     }
 
     protected virtual T GetProperty(Material mat, string propertyName)
