@@ -107,12 +107,12 @@ public class FadeInOut : MonoBehaviour
             StopEffect();
             if (alphaHolder.alpha < 1f)
             {
-                if (objectWasDisabled && !this.IsActiveAndEnabled(false))
+                if (objectWasDisabled && !this.IsActiveAndEnabled())
                 {
                     onEnableOverride = FadeBehaviour.FadeIn;
                     gameObject.SetActive(true);
                 }
-                else co = StartCoroutine(FadeTo(true));
+                else if (this.IsActiveAndEnabled(false)) co = StartCoroutine(FadeTo(true));
             }
         }
     }
@@ -143,8 +143,9 @@ public class FadeInOut : MonoBehaviour
         if (enabled)
         {
             GetAlphaHolder();
-            StopEffect();
             alphaHolder.alpha = 1f;
+            fadeAmount?.Invoke(1f);
+            StopEffect();
             isIn?.Invoke();
             init = true;
         }
@@ -155,8 +156,9 @@ public class FadeInOut : MonoBehaviour
         if (enabled)
         {
             GetAlphaHolder();
-            StopEffect();
             alphaHolder.alpha = 0f;
+            fadeAmount?.Invoke(0f);
+            StopEffect();
             isOut?.Invoke();
             init = true;
         }

@@ -145,6 +145,7 @@ public class MaterialsReplacer : MonoBehaviour
                 Reinstantiate();
         }
     }
+
     void OnSceneGUI(SceneView sv)
     {
         if (!additionWasTracked)
@@ -263,7 +264,7 @@ public class MaterialsReplacer : MonoBehaviour
         tmpMaterials = renderizable.sharedMaterials;
         for (int i = 0; i < tmpMaterials.Length; i++)
         {
-            RendMat rendMat = new RendMat(renderizable, i);
+            RendMat rendMat = new(renderizable, i);
 
             if (tmpMaterials[i].name.Contains(" (Instance)") &&
                 originalMaterials.SmartGetValue(rendMat, out Material m))
@@ -313,14 +314,15 @@ public class MaterialsReplacer : MonoBehaviour
             if ((!rend[i].IsNull()) && rend[i].enabled)
             {
                 GameObject orig = rend[i].gameObject;
-                GameObject go = new GameObject(orig.name + "_InstancedCopy");
-                go.hideFlags = HideFlags.HideAndDontSave;
+                GameObject go = new(orig.name + "_InstancedCopy")
+                {
+                    hideFlags = HideFlags.HideAndDontSave,
+                    layer = orig.layer,
+                    tag = orig.tag,
+                    isStatic = orig.isStatic,
+                };
                 go.transform.SetParent(orig.transform, false);
-                go.layer = orig.layer;
-                go.tag = orig.tag;
-                go.isStatic = orig.isStatic;
-                MeshFilter origFilter = orig.GetComponent<MeshFilter>();
-                if (origFilter != null)
+                if (orig.TryGetComponent(out MeshFilter origFilter))
                     instancedFilters[i] = go.AddComponentCopy(origFilter);
                 instanced[i] = new Renderizable(go.AddComponentCopy(rend[i].rend.renderer));
                 ReplaceMaterials(instanced[i], false);
@@ -331,8 +333,7 @@ public class MaterialsReplacer : MonoBehaviour
     {
         if (instanced != null)
             for (int i = 0; i < instanced.Length; i++)
-                if (instanced[i] != null)
-                    instanced[i].gameObject.DestroyOrImmediate();
+                instanced[i]?.gameObject.DestroyOrImmediate();
         instanced = null;
     }
 #endif

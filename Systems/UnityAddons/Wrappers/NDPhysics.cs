@@ -852,7 +852,7 @@ public class NDCollider : Wrapper
         //TO DO: Can be optimized for 3D case with Collider.Raycast
         float offset = NDPhysics.DefaultContactOffset(is2D);
         NDRaycastHit[] hits = NDPhysics.RaycastAll(origin - (direction.normalized * offset),
-            direction, distance + offset, is2D);
+            direction, distance + offset, new LayerMask().AddLayer(gameObject.layer), is2D);
         List<NDRaycastHit> finalHits = new List<NDRaycastHit>();
         for (int i = 0; i < hits.Length; i++)
             if ((hits[i].collider == this) && (hits[i].distance >= offset)) finalHits.Add(hits[i]);
@@ -874,19 +874,6 @@ public class NDCollider : Wrapper
         return finalHits.ToArray();
     }
 
-    public NDRaycastHit[] RaycastToThis(Vector3 origin, Vector3 direction, float distance,
-        LayerMask mask)
-    {
-        //TO DO: Can be optimized for 3D case with Collider.Raycast
-        float offset = NDPhysics.DefaultContactOffset(is2D);
-        NDRaycastHit[] hits = NDPhysics.RaycastAll(origin - (direction.normalized * offset),
-            direction, distance + offset, mask, is2D);
-        List<NDRaycastHit> finalHits = new List<NDRaycastHit>();
-        for (int i = 0; i < hits.Length; i++)
-            if ((hits[i].collider == this) && (hits[i].distance >= offset)) finalHits.Add(hits[i]);
-        return finalHits.ToArray();
-    }
-
     public NDRaycastHit[] RaycastExceptThis(Vector3 origin, Vector3 direction, float distance,
         LayerMask mask, bool includeTriggers = false)
     {
@@ -900,6 +887,28 @@ public class NDCollider : Wrapper
                 (includeTriggers || !hits[i].isTrigger) && (hits[i].distance >= offset))
                 finalHits.Add(hits[i]);
         return finalHits.ToArray();
+    }
+
+    public Vector3 ClosestPoint(Vector2 point)
+    {
+        return ClosestPoint((Vector3)point);
+    }
+
+    public Vector3 ClosestPoint(Vector3 point)
+    {
+        if (is3D) return col3.ClosestPoint(point);
+        else return col2.ClosestPoint(point);
+    }
+
+    public bool OverlapPoint(Vector2 point)
+    {
+        return OverlapPoint((Vector3)point);
+    }
+
+    public bool OverlapPoint(Vector3 point)
+    {
+        if (is3D) return col3.OverlapPoint(point);
+        else return col2.OverlapPoint(point);
     }
 
     public void Draw(Color color)

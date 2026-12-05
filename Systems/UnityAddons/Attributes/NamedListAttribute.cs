@@ -324,7 +324,8 @@ public class NamedListAttribute_Drawer : PropertyDrawer
         public void PropertyField_Text(Rect rect, string label, float widthSum = -10f, float widthMult = 1f)
         {
             if (serializedProperty != null)
-                serializedProperty.PropertyField(label, rect, widthSum, widthMult);
+                serializedProperty.OnGUIChildDraw(label, rect, widthSum, widthMult);
+            //serializedProperty.PropertyField(label, rect, widthSum, widthMult);
             else if (!objectInfo.IsNull())
             {
                 rect = new Rect(rect.x + 10, rect.y, (rect.width * widthMult) + widthSum, EditorGUIUtility.singleLineHeight);
@@ -528,18 +529,21 @@ public class NamedListAttribute_Drawer : PropertyDrawer
                 float y = rect.y + elementName.GetPropertyHeight_Text() + 2;
                 if ((element.type == typeof(UnityEvent).Name) ||
                     (element.type == typeof(DXEvent).Name)) //TO DO: Very crappy
-                    element.PropertyField(elementTitle, y, rect, widthSum, widthMult);
+                    element.OnGUIChildDraw(new GUIContent(elementTitle));
+                //element.PropertyField(elementTitle, y, rect, widthSum, widthMult);
                 else
                 {
                     int count = 0;
                     foreach (SerializedProperty child in element.GetChildren())
                     {
-                        child.PropertyField(y, rect, widthSum, widthMult);
+                        child.OnGUIChildDraw(y, rect, widthSum, widthMult);
+                        //child.PropertyField(y, rect, widthSum, widthMult);
                         y += EditorGUI.GetPropertyHeight(child, new GUIContent(child.GetLabel()), true);
                         count++;
                     }
                     if (count <= 0)
-                        element.PropertyField(elementTitle, y, rect, widthSum, widthMult);
+                        element.OnGUIChildDraw(elementTitle);
+                    //element.PropertyField(elementTitle, y, rect, widthSum, widthMult);
                 }
                 if (EditorGUI.EndChangeCheck())
                     serializedObject.ApplyModifiedProperties();

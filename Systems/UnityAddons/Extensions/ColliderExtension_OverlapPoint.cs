@@ -7,7 +7,7 @@ public static class ColliderExtension_OverlapPoint
     public static bool OverlapPoint(this Collider c, Vector3 point, bool useRigidbody = false)
     {
         Vector3 closest = c.ClosestPoint(point);
-        Vector3 origin = c.transform.position + (c.transform.rotation * c.bounds.center);
+        Vector3 origin = c.bounds.center;
 
         Vector3 originToContact = closest - origin;
         Vector3 pointToContact = closest - point;
